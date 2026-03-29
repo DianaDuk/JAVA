@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Мої предмети — NTU DP Finder</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: navbar('my')}"></div>
+
+<main>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:28px">
+        <h1>Мої <span>предмети</span></h1>
+        <span style="font-size:.85rem;color:var(--text-muted)"
+              th:if="${courses != null and !courses.isEmpty()}"
+              th:text="${courses.size()} + ' курс(ів)'"></span>
+    </div>
+
+    <div th:if="${courses == null or courses.isEmpty()}" class="empty-state">
+        <div class="empty-icon">📂</div>
+        <h3 style="font-weight:500;font-size:1rem">Список порожній</h3>
+        <p>Знайдіть курси через пошук і натисніть «+ Зберегти»</p>
+        <a href="/search" class="btn btn-primary" style="margin-top:20px;display:inline-flex;align-items:center;height:42px;padding:0 20px;text-decoration:none">
+            Перейти до пошуку
+        </a>
+    </div>
+
+    <div class="card-list" th:unless="${courses == null or courses.isEmpty()}">
+        <div class="course-card"
+             th:each="course, stat : ${courses}"
+             th:style="'animation-delay:' + ${stat.index * 40} + 'ms'">
+
+            <div class="course-card-header">
+                <a class="course-name"
+                   th:href="${course.url}"
+                   th:text="${course.name}"
+                   target="_blank">Назва курсу</a>
+
+                <div class="course-actions">
+                    <button class="btn btn-danger"
+                            th:data-id="${course.courseId}"
+                            onclick="removeCourse(this)">
+                        Видалити
+                    </button>
+                </div>
+            </div>
+
+            <div class="course-meta">
+        <span class="tag tag-gray"
+              th:if="${course.category != null and !course.category.isBlank()}"
+              th:text="${course.category}">Кафедра</span>
+
+                <span th:if="${course.teachers != null and !course.teachers.isBlank()}"
+                      th:each="teacher : ${#strings.arraySplit(course.teachers, ';;')}"
+                      class="tag"
+                      th:text="${teacher}">Викладач</span>
+
+                <span style="font-size:.75rem;color:var(--text-muted);margin-left:auto"
+                      th:text="'додано ' + ${#temporals.format(course.addedAt, 'dd.MM HH:mm')}"></span>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<div class="footer">
+    <div class="footer-content">
+        Дані з <a href="https://do.nmu.org.ua" target="_blank">do.nmu.org.ua</a>
+    </div>
+</div>
+
+<div id="toast"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${query != null and !query.isBlank()} ? ${query} + ' — NTU DP Finder' : 'Пошук — NTU DP Finder'">Пошук</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: navbar('search')}"></div>
+
+<main>
+    <form class="search-wrap search-form" action="/search" method="get">
+        <input class="search-input"
+               type="text"
+               name="q"
+               th:value="${query}"
+               placeholder="Назва предмета, викладач, кафедра…"
+               autocomplete="off"
+               autofocus/>
+        <button class="btn btn-primary" type="submit">Шукати</button>
+        <a href="/search" class="btn btn-ghost btn-clear" th:if="${query != null and !query.isBlank()}">✕</a>
+    </form>
+
+    <div class="spinner-wrap">
+        <div class="spinner"></div>
+        <span>Шукаємо на сайті НТУ…</span>
+    </div>
+
+    <!-- результати -->
+    <div th:if="${results != null}">
+
+        <div th:if="${results.isEmpty()}" class="empty-state">
+            <div class="empty-icon">🔭</div>
+            <h3 style="font-weight:500;font-size:1rem">Нічого не знайдено</h3>
+            <p>Спробуйте інший запит або перевірте написання</p>
+        </div>
+
+        <div th:unless="${results.isEmpty()}">
+            <p class="result-meta">
+                Знайдено <strong th:text="${resultCount}">0</strong>
+                курсів за запитом
+                <strong th:text="'«' + ${query} + '»'"></strong>
+            </p>
+
+            <div class="card-list">
+                <div class="course-card"
+                     th:each="course, stat : ${results}"
+                     th:style="'animation-delay:' + ${stat.index * 40} + 'ms'">
+
+                    <div class="course-card-header">
+                        <a class="course-name"
+                           th:href="${course.url}"
+                           th:text="${course.name}"
+                           target="_blank">Назва курсу</a>
+
+                        <div class="course-actions">
+                            <button class="btn btn-ghost btn-sm"
+                                    th:data-id="${course.courseId}"
+                                    th:data-name="${course.name}"
+                                    th:data-url="${course.url}"
+                                    th:data-category="${course.category}"
+                                    th:data-teachers="${#strings.listJoin(course.teachers, ';;')}"
+                                    onclick="addCourse(this)">
+                                + Зберегти
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="course-meta">
+            <span class="tag tag-gray"
+                  th:if="${course.category != null and !course.category.isBlank()}"
+                  th:text="${course.category}">Кафедра</span>
+
+                        <span class="tag"
+                              th:each="teacher : ${course.teachers}"
+                              th:text="${teacher}">Викладач</span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- початковий стан (пошук ще не виконувався) -->
+    <div th:if="${results == null and (query == null or query.isBlank())}" class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3 style="font-weight:500;font-size:1rem">Введіть запит вище</h3>
+        <p>Наприклад: «Системний аналіз», «Мельник», «Дискретна»</p>
+    </div>
+
+</main>
+
+<div class="footer">
+    <div class="footer-content">
+        Дані з <a href="https://do.nmu.org.ua" target="_blank">do.nmu.org.ua</a>
+    </div>
+</div>
+
+<div id="toast"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>NTU DP Finder</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: navbar('home')}"></div>
+
+<main>
+    <div class="hero">
+        <h1>Знайди свій курс<br><span>на платформі НТУ</span></h1>
+        <p class="hero-sub">
+            Шукай предмети з Moodle НТУ «Дніпровська політехніка»,
+            зберігай свій список і не губи потрібні курси.
+        </p>
+    </div>
+
+    <form class="search-wrap search-form" action="/search" method="get">
+        <input class="search-input"
+               type="text"
+               name="q"
+               placeholder="Назва предмета, викладач, кафедра…"
+               autocomplete="off"
+               autofocus/>
+        <button class="btn btn-primary" type="submit">Шукати</button>
+    </form>
+
+    <div class="spinner-wrap">
+        <div class="spinner"></div>
+        <span>Шукаємо на сайті НТУ…</span>
+    </div>
+
+    <div th:if="${recentSearches != null and !recentSearches.isEmpty()}">
+        <p class="section-label">Останні пошуки</p>
+        <div class="recent-list">
+      <span class="recent-chip"
+            th:each="log : ${recentSearches}"
+            th:data-query="${log.query}">
+        <span th:text="${log.query}">запит</span>
+        <span class="recent-chip-count" th:text="${log.resultCount}">0</span>
+      </span>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <p class="section-label">Як це працює</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:4px">
+        <div class="course-card" style="animation-delay:.05s">
+            <div style="font-size:1.4rem;margin-bottom:8px">🔍</div>
+            <div style="font-weight:500;margin-bottom:4px">Шукай</div>
+            <div style="font-size:.875rem;color:var(--text-muted)">Введи назву предмета або прізвище викладача</div>
+        </div>
+        <div class="course-card" style="animation-delay:.1s">
+            <div style="font-size:1.4rem;margin-bottom:8px">📌</div>
+            <div style="font-weight:500;margin-bottom:4px">Зберігай</div>
+            <div style="font-size:.875rem;color:var(--text-muted)">Додавай курси до свого списку одним кліком</div>
+        </div>
+        <div class="course-card" style="animation-delay:.15s">
+            <div style="font-size:1.4rem;margin-bottom:8px">🎓</div>
+            <div style="font-weight:500;margin-bottom:4px">Переходь</div>
+            <div style="font-size:.875rem;color:var(--text-muted)">Прямо на сторінку курсу в Moodle НТУ</div>
+        </div>
+    </div>
+</main>
+
+<div class="footer">
+    <div class="footer-content">
+        Дані з <a href="https://do.nmu.org.ua" target="_blank">do.nmu.org.ua</a>
+    </div>
+</div>
+
+<div id="toast"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

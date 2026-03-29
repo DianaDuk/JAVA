@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="navbar(active)">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">ntu·dp·finder</a>
+    <ul class="nav-links">
+      <li>
+        <a href="/"
+           th:classappend="${active == 'home'} ? 'active' : ''">Головна</a>
+      </li>
+      <li>
+        <a href="/search"
+           th:classappend="${active == 'search'} ? 'active' : ''">Пошук</a>
+      </li>
+      <li>
+        <a href="/my-courses"
+           th:classappend="${active == 'my'} ? 'active' : ''">
+          Мої предмети
+          <span class="nav-badge"
+                th:if="${myCoursesCount != null and myCoursesCount > 0}"
+                th:text="${myCoursesCount}">0</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+</body>
+</html>
